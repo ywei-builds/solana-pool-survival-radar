@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Solana Pool Survival Radar</title>
+  <meta name="description" content="A transparent risk and survival report for Solana DEX pools, powered by CoinGecko Onchain data. Not a trading signal." />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="hero">
+    <nav class="topbar" aria-label="Primary">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">◎</span> Pool Survival Radar</div>
+      <div class="top-links">
+        <a href="#method">Method</a>
+        <a href="#report">Report</a>
+        <span id="modeBadge" class="mode-badge sample">SAMPLE MODE</span>
+      </div>
+    </nav>
+    <div class="hero-grid">
+      <div>
+        <p class="eyebrow">SOLANA · COINGECKO ONCHAIN DATA</p>
+        <h1>Which new pools look built to survive?</h1>
+        <p class="lede">A shareable risk report for Solana DEX pools. Liquidity, age, activity, FDV pressure, holder concentration and token safety signals — explained in plain language.</p>
+        <p class="not-signal"><strong>Not a trading signal.</strong> A high score does not mean a token is safe or likely to rise.</p>
+      </div>
+      <aside class="hero-card" aria-label="Snapshot summary">
+        <span class="hero-card-label">Current snapshot</span>
+        <strong id="summaryCount">— pools</strong>
+        <dl>
+          <div><dt>Median liquidity</dt><dd id="summaryLiquidity">—</dd></div>
+          <div><dt>Median survival score</dt><dd id="summaryScore">—</dd></div>
+          <div><dt>Fragile pools</dt><dd id="summaryFragile">—</dd></div>
+        </dl>
+        <p id="summarySource">Clearly labelled sample data. Add an API key to load live CoinGecko data.</p>
+      </aside>
+    </div>
+  </header>
+
+  <main>
+    <section class="controls" aria-label="Pool filters">
+      <label>Source
+        <select id="sourceSelect">
+          <option value="megafilter">Megafilter: screened Solana pools</option>
+          <option value="new">New pools (48h)</option>
+          <option value="trending">Trending pools (24h)</option>
+        </select>
+      </label>
+      <label>Minimum liquidity
+        <select id="liquiditySelect">
+          <option value="0">Any</option>
+          <option value="5000" selected>$5k+</option>
+          <option value="25000">$25k+</option>
+          <option value="100000">$100k+</option>
+        </select>
+      </label>
+      <label>Maximum pool age
+        <select id="ageSelect">
+          <option value="24">24 hours</option>
+          <option value="168" selected>7 days</option>
+          <option value="720">30 days</option>
+          <option value="100000">Any age</option>
+        </select>
+      </label>
+      <label>Sort by
+        <select id="sortSelect">
+          <option value="score">Survival score</option>
+          <option value="liquidity">Liquidity</option>
+          <option value="volume">24h volume</option>
+          <option value="newest">Newest</option>
+        </select>
+      </label>
+      <label class="search-label">Search
+        <input id="searchInput" type="search" placeholder="Token, DEX or address" autocomplete="off" />
+      </label>
+      <button id="refreshButton" type="button">Refresh data</button>
+    </section>
+
+    <p id="statusLine" class="status" role="status" aria-live="polite"></p>
+
+    <section class="layout">
+      <div>
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow dark">POOL RADAR</p>
+            <h2>Survival-ranked pools</h2>
+          </div>
+          <p>Select a pool to inspect the evidence behind its score.</p>
+        </div>
+        <div id="poolGrid" class="pool-grid"></div>
+        <div id="emptyState" class="empty" hidden>No pools match these filters. Lower the liquidity floor or widen the age window.</div>
+      </div>
+
+      <aside id="report" class="report" aria-label="Selected pool report">
+        <div id="reportContent"></div>
+      </aside>
+    </section>
+
+    <section id="method" class="method">
+      <p class="eyebrow dark">TRANSPARENT METHOD</p>
+      <h2>How the survival score works</h2>
+      <div class="method-grid">
+        <article><strong>25 pts · Liquidity depth</strong><p>Log-scaled pool reserve. Thin pools are easier to move and harder to exit.</p></article>
+        <article><strong>20 pts · Real activity</strong><p>24h volume relative to liquidity, plus transaction breadth. Both inactivity and extreme churn lose points.</p></article>
+        <article><strong>15 pts · Time survived</strong><p>Older pools earn more, with diminishing returns. Newness is treated as uncertainty, not excitement.</p></article>
+        <article><strong>10 pts · Buy/sell balance</strong><p>Extreme one-sided flow is flagged. Balance is healthier than a one-way rush.</p></article>
+        <article><strong>10 pts · FDV pressure</strong><p>FDV divided by liquidity. A large valuation resting on a thin pool is fragile.</p></article>
+        <article><strong>20 pts · Holders & safety</strong><p>Top-10 concentration, GT Score, mint/freeze authority and honeypot status when CoinGecko provides them.</p></article>
+      </div>
+      <p class="method-note">Missing fields are excluded and the remaining components are re-weighted. The report shows data confidence so a score built from partial data never looks more certain than it is.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>Data by <a href="https://www.coingecko.com/en/api" rel="noreferrer">CoinGecko API</a> · Onchain pool data via GeckoTerminal · Solana network ID: <code>solana</code></p>
+    <p>Educational analytics only. Verify contract addresses and do your own research before interacting with any pool.</p>
+  </footer>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
