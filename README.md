@@ -6,6 +6,9 @@ Most pool screeners rank whatever is moving fastest. This tool asks a different 
 
 It is explicitly **not a trading signal**. A high score does not mean a token is safe, fairly valued or likely to rise.
 
+- Live demo (sample mode): <https://ywei-builds.github.io/solana-pool-survival-radar/>
+- Repository: <https://github.com/ywei-builds/solana-pool-survival-radar>
+
 ![Solana Pool Survival Radar live mode](screenshots/live-home.png)
 
 ## What it does
