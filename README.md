@@ -6,7 +6,7 @@ Most pool screeners rank whatever is moving fastest. This tool asks a different 
 
 It is explicitly **not a trading signal**. A high score does not mean a token is safe, fairly valued or likely to rise.
 
-- Live demo (sample mode): <https://ywei-builds.github.io/solana-pool-survival-radar/>
+- Live demo (near-live CoinGecko snapshot, refreshed every 30 minutes when the GitHub secret is configured): <https://ywei-builds.github.io/solana-pool-survival-radar/>
 - Repository: <https://github.com/ywei-builds/solana-pool-survival-radar>
 
 ![Solana Pool Survival Radar live mode](screenshots/live-home.png)
@@ -19,7 +19,7 @@ It is explicitly **not a trading signal**. A high score does not mean a token is
 - Displays holder concentration, GT Score, mint/freeze authority and honeypot status when available.
 - Draws a pool price/volume sparkline from CoinGecko OHLCV data.
 - Copies or downloads a Markdown report for sharing.
-- Runs in clearly labelled **sample mode** without an API key, using fictional pools.
+- Public demo loads a timestamped **live snapshot** of real CoinGecko data; sample mode remains as a clearly labelled fallback.
 - Keeps the API key on the local proxy; the browser never receives it.
 
 ## Setup
@@ -32,7 +32,7 @@ Requirements: Python 3.10+. No package installation or build step is required.
 python3 server.py
 ```
 
-Open <http://127.0.0.1:4173>. The UI shows `SAMPLE MODE`; all pool names and values are fictional.
+Open <http://127.0.0.1:4173>. Without a key it shows the committed live snapshot; if that file is unavailable it falls back to clearly labelled fictional sample pools.
 
 ### Live CoinGecko mode
 
@@ -69,6 +69,14 @@ COINGECKO_CONNECTOR_HELPER=/path/to/coingecko.py python3 server.py
 ```
 
 That mode is optional and local-only; normal deployment uses the environment-variable key above.
+
+### Refresh the public snapshot
+
+```bash
+COINGECKO_API_KEY=your_key_here python3 scripts/build_snapshot.py
+```
+
+This writes `public/live-snapshot.json` with Megafilter/new/trending pools, Token Info, OHLCV and age-cohort liquidity stats. GitHub Actions runs the same script every 30 minutes when the repository secret `COINGECKO_API_KEY` is configured, then deploys GitHub Pages. The key is never committed or sent to the browser.
 
 ### Tests
 

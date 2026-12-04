@@ -113,3 +113,15 @@ footer { max-width: 1280px; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 4rem) 2.
   .metrics { grid-template-columns: repeat(2, 1fr); }
   .section-heading { display: block; }
 }
+
+.cohort-panel { background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: clamp(1.1rem, 3vw, 1.8rem); margin: 1rem 0 2rem; box-shadow: 0 8px 28px rgba(16,32,27,.06); }
+.cohort-head { display: flex; justify-content: space-between; gap: 1.5rem; align-items: start; }
+.cohort-head h2 { margin: 0; font-size: clamp(1.6rem, 3vw, 2.3rem); letter-spacing: -.04em; }
+.cohort-insight { font-size: 1.05rem; line-height: 1.55; max-width: 860px; }
+.cohort-note { color: var(--muted); font-size: .86rem; line-height: 1.5; }
+.cohort-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: .8rem; margin-top: 1.2rem; }
+.cohort-card { border-top: 3px solid var(--green); background: #fbfff8; border-radius: 14px; padding: .9rem; }
+.cohort-card strong { display: block; font-size: 1.25rem; }
+.cohort-card span { color: var(--muted); font-size: .82rem; line-height: 1.45; display: block; margin-top: .35rem; }
+@media (max-width: 900px) { .cohort-grid { grid-template-columns: repeat(2, 1fr); } .cohort-head { display: block; } }
+@media (max-width: 560px) { .cohort-grid { grid-template-columns: 1fr; } }

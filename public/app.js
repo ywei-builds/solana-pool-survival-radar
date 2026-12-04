@@ -19,11 +19,17 @@ const els = {
   grid: document.querySelector('#poolGrid'),
   empty: document.querySelector('#emptyState'),
   report: document.querySelector('#reportContent'),
+  cohortPanel: document.querySelector('#cohortPanel'),
+  cohortInsight: document.querySelector('#cohortInsight'),
+  cohortNote: document.querySelector('#cohortNote'),
+  cohortGrid: document.querySelector('#cohortGrid'),
+  copyInsight: document.querySelector('#copyInsight'),
 };
 
 let mode = 'SAMPLE MODE';
 let pools = [];
 let selectedId = null;
+let snapshot = null;
 
 const escapeHtml = (value) => String(value ?? '').replace(/[&<>'"]/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[char]));
 const num = nullableNumber;
@@ -106,9 +112,11 @@ function renderSummary(rows) {
   els.summaryFragile.textContent = String(rows.filter(({ scored }) => scored.tone === 'fragile').length);
   els.summarySource.textContent = mode === 'LIVE MODE'
     ? 'Live Solana pool data from CoinGecko Onchain API. Scores are explanatory, not predictive.'
-    : 'Clearly labelled fictional sample data. Add an API key to load live CoinGecko data.';
+    : mode === 'LIVE SNAPSHOT'
+      ? `Real CoinGecko snapshot generated ${snapshotAgeLabel()}. Refreshed every 30 minutes when the GitHub secret is configured.`
+      : 'Clearly labelled fictional sample data. Add an API key to load live CoinGecko data.';
   els.modeBadge.textContent = mode;
-  els.modeBadge.className = `mode-badge ${mode === 'LIVE MODE' ? 'live' : 'sample'}`;
+  els.modeBadge.className = `mode-badge ${mode === 'SAMPLE MODE' ? 'sample' : 'live'}`;
 }
 
 function renderGrid(rows) {
@@ -238,7 +246,7 @@ async function renderReport(row) {
       const ctx = canvas.getContext('2d');
       ctx.fillStyle = 'rgba(255,255,255,.65)';
       ctx.font = '14px system-ui';
-      ctx.fillText(mode === 'LIVE MODE' ? (pool.ohlcv?.length === 1 ? 'Only one OHLCV candle so far — pool is very new' : 'OHLCV unavailable for this pool') : 'Sample price path unavailable', 16, 58);
+      ctx.fillText(mode !== 'SAMPLE MODE' ? (pool.ohlcv?.length === 1 ? 'Only one OHLCV candle so far — pool is very new' : 'OHLCV unavailable for this pool') : 'Sample price path unavailable', 16, 58);
     }
   }
 
@@ -273,27 +281,77 @@ async function render() {
   await renderReport(rows.find(({ pool }) => pool.id === selectedId) ?? rows[0]);
 }
 
-async function load() {
+function snapshotAgeLabel() {
+  if (!snapshot?.generated_at) return 'at an unknown time';
+  const minutes = Math.max(0, Math.round((Date.now() - new Date(snapshot.generated_at).getTime()) / 60000));
+  if (minutes < 60) return `${minutes} min ago`;
+  const hours = Math.round(minutes / 60);
+  return hours < 48 ? `${hours}h ago` : `${Math.round(hours / 24)}d ago`;
+}
+
+function snapshotPools() {
+  const payload = snapshot?.sources?.[els.source.value] ?? { data: [], included: [] };
+  const includedById = includedIndex(payload.included ?? []);
+  return (payload.data ?? []).map((item) => {
+    const pool = normalizePool(item, includedById);
+    pool.tokenInfo = snapshot.token_info?.[pool.baseToken?.address] ?? null;
+    pool.ohlcv = snapshot.ohlcv?.[pool.address] ?? null;
+    return pool;
+  });
+}
+
+function renderCohorts() {
+  const cohorts = snapshot?.cohorts ?? [];
+  els.cohortPanel.hidden = !cohorts.length;
+  if (!cohorts.length) return;
+  els.cohortInsight.textContent = snapshot.insight ?? '';
+  els.cohortNote.textContent = `${snapshot.method_note ?? ''} Generated ${snapshot.generated_at} · Data by CoinGecko.`;
+  els.cohortGrid.innerHTML = cohorts.map((cohort) => `
+    <article class="cohort-card">
+      <strong>${escapeHtml(cohort.label)}</strong>
+      <span>${cohort.sample_size} sampled pools</span>
+      <span>Median reserve: ${money(cohort.median_reserve_usd)}</span>
+      <span>Reserve ≥ $25k: ${cohort.share_reserve_gte_25000 == null ? '—' : `${Math.round(cohort.share_reserve_gte_25000 * 100)}%`}</span>
+      <span>Median 24h volume: ${money(cohort.median_volume_h24_usd)}</span>
+    </article>`).join('');
+}
+
+async function loadSnapshot(force = false) {
+  if (snapshot && !force) return snapshot;
+  const response = await fetch(`./live-snapshot.json${force ? `?t=${Date.now()}` : ''}`, { headers: { accept: 'application/json' } });
+  if (!response.ok) throw new Error(`snapshot ${response.status}`);
+  snapshot = await response.json();
+  return snapshot;
+}
+
+
+async function load(forceSnapshot = false) {
   els.refresh.disabled = true;
-  els.status.textContent = 'Checking local proxy…';
+  els.status.textContent = 'Loading Solana pool data…';
   try {
-    const status = await fetchJson('/api/status');
-    if (status.live) {
-      mode = 'LIVE MODE';
-      els.status.textContent = 'Loading live Solana pools from CoinGecko…';
-      pools = await loadLivePools();
-      els.status.textContent = `Live data loaded · ${pools.length} pools returned · ${new Date().toLocaleTimeString()}`;
-    } else {
-      mode = 'SAMPLE MODE';
-      pools = structuredClone(SAMPLE_POOLS);
-      els.status.textContent = 'Sample mode: fictional pools shown because COINGECKO_API_KEY is not configured on the local proxy.';
+    const isLocal = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+    if (isLocal) {
+      const status = await fetchJson('/api/status').catch(() => ({ live: false }));
+      if (status.live) {
+        mode = 'LIVE MODE';
+        pools = await loadLivePools();
+        els.status.textContent = `Live data loaded · ${pools.length} pools returned · ${new Date().toLocaleTimeString()}`;
+        renderCohorts();
+        return;
+      }
     }
+    await loadSnapshot(forceSnapshot);
+    mode = 'LIVE SNAPSHOT';
+    pools = snapshotPools();
+    els.status.textContent = `Real CoinGecko snapshot · generated ${snapshotAgeLabel()} · ${pools.length} pools in this source · Data by CoinGecko`;
   } catch (error) {
     mode = 'SAMPLE MODE';
+    snapshot = null;
     pools = structuredClone(SAMPLE_POOLS);
-    els.status.textContent = `Live data unavailable (${error.message}). Showing clearly labelled sample data instead.`;
+    els.status.textContent = `Live snapshot unavailable (${error.message}). Showing clearly labelled sample data instead.`;
   } finally {
     els.refresh.disabled = false;
+    renderCohorts();
     await render();
   }
 }
@@ -301,6 +359,7 @@ async function load() {
 [els.source, els.liquidity, els.age].forEach((control) => control.addEventListener('change', load));
 els.sort.addEventListener('change', render);
 els.search.addEventListener('input', render);
-els.refresh.addEventListener('click', load);
+els.refresh.addEventListener('click', () => load(true));
+els.copyInsight?.addEventListener('click', async (event) => { await navigator.clipboard.writeText(snapshot?.insight ?? ''); event.currentTarget.textContent = 'Copied'; });
 
 load();

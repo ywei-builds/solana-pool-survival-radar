@@ -21,7 +21,7 @@
       <div>
         <p class="eyebrow">SOLANA · COINGECKO ONCHAIN DATA</p>
         <h1>Which new pools look built to survive?</h1>
-        <p class="lede">A shareable risk report for Solana DEX pools. Liquidity, age, activity, FDV pressure, holder concentration and token safety signals — explained in plain language.</p>
+        <p class="lede">For Solana launchpad and memecoin researchers who need a weekly new-pool check: a shareable risk report on liquidity, age, activity, FDV pressure, holder concentration and token safety signals.</p>
         <p class="not-signal"><strong>Not a trading signal.</strong> A high score does not mean a token is safe or likely to rise.</p>
       </div>
       <aside class="hero-card" aria-label="Snapshot summary">
@@ -32,7 +32,7 @@
           <div><dt>Median survival score</dt><dd id="summaryScore">—</dd></div>
           <div><dt>Fragile pools</dt><dd id="summaryFragile">—</dd></div>
         </dl>
-        <p id="summarySource">Clearly labelled sample data. Add an API key to load live CoinGecko data.</p>
+        <p id="summarySource">Loading CoinGecko snapshot…</p>
       </aside>
     </div>
   </header>
@@ -77,6 +77,19 @@
     </section>
 
     <p id="statusLine" class="status" role="status" aria-live="polite"></p>
+
+    <section id="cohortPanel" class="cohort-panel" aria-label="Age cohort liquidity insight" hidden>
+      <div class="cohort-head">
+        <div>
+          <p class="eyebrow dark">SHAREABLE INSIGHT · AGE-COHORT LIQUIDITY</p>
+          <h2>How fast does pool liquidity fade?</h2>
+          <p id="cohortInsight" class="cohort-insight"></p>
+          <p id="cohortNote" class="cohort-note"></p>
+        </div>
+        <button id="copyInsight" type="button">Copy insight</button>
+      </div>
+      <div id="cohortGrid" class="cohort-grid"></div>
+    </section>
 
     <section class="layout">
       <div>
